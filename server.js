@@ -1,15 +1,19 @@
-import express from 'express';
+import "dotenv/config";
+import express from "express";
+import "./db.js";
+import authRoutes from "./routes/auth.js";
+
 const app = express();
+const PORT = process.env.PORT || 3000;
+
 app.use(express.json());
 
-const port = 3000;
+app.use("/auth", authRoutes);
 
 app.get("/", (req, res) => {
-    res.status(200).json({
-        message: "App is running"
-    })
+  res.json({ status: "ok", message: "Todo API is running" });
 });
 
-app.listen((port), () => {
-    console.log(`app is running on http://localhost:${port}`);
-})
+app.listen(PORT, () => {
+  console.log(`Server running on http://localhost:${PORT}`);
+});
