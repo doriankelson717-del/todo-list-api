@@ -147,4 +147,19 @@ router.put("/:id", (req, res) => {
     return res.status(200).json({ todo });
 });
 
+router.delete("/:id", (req, res) => {
+    const id = Number(req.params.id);
+    if (Number.isNaN(id)) {
+        return res.status(400).json({ error: "Invalid todo id" });
+    }
+
+    const result = db.prepare("DELETE FROM todos WHERE id = ? AND user_id = ?").run(id, req.userId);
+
+    if (result.changes === 0) {
+        return res.status(404).json({ error: "Todo not found" });
+    }
+
+    return res.status(204).end();
+});
+
 export default router;
