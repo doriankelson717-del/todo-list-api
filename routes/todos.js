@@ -28,4 +28,53 @@ router.post("/", (req, res) => {
     res.status(201).json({ todo });
 });
 
+router.get("/", (req, res) => {
+
+    const page = Math.max(1, Number(req.query.page) || 1);
+    const limit = Math.max(1, Math.min(100, Number(req.query.limit) || 10));
+    const offset = (page - 1) * limit;
+
+    let completedFilter = null;
+    if (req.query.completed === "true") completedFilter = 1;
+    else if (req.query.completed === "false") completedFilter = 0;
+
+    let sql = "SELECT * FROM todos WHERE user_id = ?";
+    const params = [req.userId];
+
+    if (completedFilter !== null) {
+        sql += " AND completed = ?";
+        params.push(completedFilter);
+    }
+
+    sql += " ORDER BY created_at DESC, id DESC LIMIT ? OFFSET ?";
+    params.push(limit, offset);
+
+    console.log("SQL Query:", sql, "Params:", params);
+
+    const rows = db.prepare(sql).all(...params);
+
+    let countSql = "SELECT COUNT(*) AS total FROM todos WHERE user_id = ?";
+    const countParams = [req.userId];
+
+    if (completedFilter !== null) {
+        countSql += " AND completed = ?";
+        countParams.push(completedFilter);
+    }
+
+    
+    const countRow = db.prepare(countSql).get(...countParams);
+
+    const { total } = countRow;
+
+    return res.status(200).json({
+        data: rows,
+        pagination: {
+            page,
+            limit,
+            total,
+            totalPages: Math.ceil(total / limit)
+        }
+    });
+});
+
 export default router;
